@@ -1,0 +1,6 @@
+#/bin/bash
+DURATION=$1
+
+insmod keys.ko
+sleep $DURATION
+rmmod keys.ko
