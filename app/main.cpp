@@ -1,31 +1,36 @@
 #include <iostream>
+#include <optional>
+#include <unistd.h>
+#include <memory>
 
 #include "Timer.hpp"
+#include "Session.hpp"
 
-volatile uint64_t total_time = 0;
+// volatile uint64_t total_time = 0;
 
 using namespace Timesheet;
 using namespace Timers;
 
-void process_timer(void* args)
-{
-    (void)args;
+// void process_timer(void* args)
+// {
+//     (void)args;
 
-    total_time += 1E6;
-    std::cout << "Time: " << total_time << std::endl;
-}
+//     total_time += 1E6;
+//     std::cout << "Time: " << total_time << std::endl;
+// }
 
 int main(void)
 {
-    std::unique_ptr<Timers::Timer> t = std::make_unique<Timers::Timer>(Timers::TimerType::TIMER_MONOTONIC);
-    t->RegisterHandler(&process_timer);
-    t->Start(1, 0);
-    while (1)
+    auto opt = CreateSession(std::make_unique<Timer>(TimerType::TIMER_MONOTONIC));
+    if (!opt.has_value())
     {
-        if (total_time >= 5000000U)
-        {
-            t->Stop();
-            return 0;
-        }
+        std::cout << "Invalid session" << std::endl;
+        return -1;
     }
+
+    Session& session = opt.value();
+
+    session.Start();
+    sleep(5);
+    session.Stop();
 }

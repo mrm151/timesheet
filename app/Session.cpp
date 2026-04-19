@@ -13,11 +13,10 @@ namespace Timesheet
         m_timer(std::move(timer))
     {
         // If we fail to get a timer, invalidate the session
-
-        if (m_timer < 0) m_valid = false;
+        if (not m_timer->IsValid()) m_valid = false;
         else
         {
-            m_timer.RegisterHandler([this](void *) {
+            m_timer->RegisterHandler([this](void *) {
                 this->ProcessTimer(nullptr);
             });
             m_valid = true;
@@ -33,7 +32,7 @@ namespace Timesheet
         m_start_time = *( localtime(&raw) );    // TODO convert this to cpp style dereference)
 
         // Only need a resolution of 1s for this application
-        m_timer.Start(1, 0);
+        m_timer->Start(1, 0);
     }
 
     void Session::Stop(void)
@@ -44,15 +43,15 @@ namespace Timesheet
         time_t raw = time(NULL);
         m_stop_time = *( localtime(&raw) ); // TODO convert this to cpp style dereference)
 
-        m_timer.Stop();
+        m_timer->Stop();
     }
 
-    std::pair<TimeDescriptor, TimeDescriptor> Session::GetStartStopTimes(void)
+    std::pair<TimeDescriptor, TimeDescriptor> Session::GetStartStopTimes(void) const
     {
         return std::make_pair(m_start_time, m_stop_time);
     }
 
-    TimeDescriptor Session::GetDuration(void)
+    TimeDescriptor Session::GetDuration(void) const
     {
         TimeDescriptor duration = {0};
         duration.tm_hour = m_stop_time.tm_hour - m_start_time.tm_hour;
@@ -69,8 +68,10 @@ namespace Timesheet
         std::cout << "Time: " << m_time_elapsed << std::endl;
     }
 
-    std::optional<Session> CreateSession(void)
+    std::optional<Session> CreateSession(std::unique_ptr<Timers::ITimer> timer)
     {
-
+        Session session(std::move(timer));
+        if (session.IsValid()) return session;
+        return std::nullopt;
     }
 } //Timesheet

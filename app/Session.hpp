@@ -1,3 +1,5 @@
+#pragma once
+
 #include <time.h>
 #include <utility>
 #include <memory>
@@ -16,13 +18,14 @@ namespace Timesheet
             Session(std::unique_ptr<Timers::ITimer>);
             void Start(void);
             void Stop(void);
-            std::pair<TimeDescriptor, TimeDescriptor> GetStartStopTimes(void);
-            TimeDescriptor GetDuration(void);
+            std::pair<TimeDescriptor, TimeDescriptor> GetStartStopTimes(void) const;
+            TimeDescriptor GetDuration(void) const;
+            bool IsValid() const { return m_valid; };
 
         private:
             void ProcessTimer([[maybe_unused]] void*);
 
-            Timers::ITimer m_timer;
+            std::unique_ptr<Timers::ITimer> m_timer;
             TimeDescriptor m_start_time;
             TimeDescriptor m_stop_time;
             bool m_valid;
@@ -31,4 +34,6 @@ namespace Timesheet
                                                 so we need a large data type to store
                                                 this. */
     };
+
+    std::optional<Session> CreateSession(std::unique_ptr<Timers::ITimer> timer);
 } // Timesheet

@@ -1,6 +1,8 @@
 # Timesheet
 An application to record time to put into a timesheet.
 
+This project is largely for learning purposes. So, I have tried as much as possible to use AI only as a tool to learn.
+
 ## Design
 
 ```mermaid

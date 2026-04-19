@@ -24,10 +24,11 @@ namespace Timesheet
                 void Stop() override;
                 inline void RegisterHandler(TimerCallback cb) override { if (cb) m_cb = cb; }
 
-                inline TimerCallback GetHandler(void) { return m_cb; }
-                inline bool IsRunning(void) { return m_running; }
+                inline TimerCallback GetHandler(void) const { return m_cb; }
+                inline bool IsRunning(void) const { return m_running; }
                 inline void SetRunning(bool running) { m_running = running; }
-                inline bool IsValid(void) { return m_valid; }
+                inline bool IsValid(void) const { return m_valid; }
+                inline timer_obj_t GetTimer(void) const {return m_timer; };
                 // Remove copy constructor and assignment
                 // Timers should be unique
                 Timer(const Timer&) = delete;

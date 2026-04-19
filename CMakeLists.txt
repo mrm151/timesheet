@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Add the subdirectories
 add_subdirectory(app)
-add_subdirectory(kernel)
+add_subdirectory(driver)
 
 
 # Since all files are in the same directory, no additional include directories needed
